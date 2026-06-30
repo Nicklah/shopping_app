@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shopping">
+<title>My Shopping List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Login screen (shown when logged out) ===== -->
+<div class="auth-bg" id="authScreen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/><path d="M2.5 4h2.2l2.3 10.6a1.8 1.8 0 0 0 1.8 1.4h7.4a1.8 1.8 0 0 0 1.8-1.4L21 7.3H6.1"/></svg></div>
+    <h2 class="auth-title">My Shopping List</h2>
+    <p class="auth-sub" id="authSub">Sign in to keep your list private and in sync across your devices.</p>
+
+    <div id="authStepEmail">
+      <input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com">
+      <button class="auth-btn" id="authSend" type="button">Email me a code</button>
+    </div>
+
+    <div id="authStepCode" style="display:none">
+      <input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+      <button class="auth-btn" id="authVerify" type="button">Sign in</button>
+      <button class="auth-link" id="authBack" type="button">Use a different email</button>
+    </div>
+
+    <p class="auth-msg" id="authMsg"></p>
+    <p class="auth-foot">No password needed. Your data is private to your account &mdash; no one else can see it.</p>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="acct-bar" id="acctBar" style="display:none">
+      <span class="acct-who" id="acctWho"></span>
+      <span class="sync-dot" id="syncDot" title="Sync status"></span>
+      <button class="acct-out" id="signOutBtn" type="button">Sign out</button>
+    </div>
+    <h1><span class="logo"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/><path d="M2.5 4h2.2l2.3 10.6a1.8 1.8 0 0 0 1.8 1.4h7.4a1.8 1.8 0 0 0 1.8-1.4L21 7.3H6.1"/></svg></span> My Shopping List</h1>
+    <p class="sub">Just type what you need &mdash; it sorts into aisles for you.</p>
+    <div class="stats">
+      <span id="stat-left">0 to buy</span>
+      <span id="stat-done">0 in cart</span>
+      <span class="total" id="stat-total">&euro;0,00</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <select class="cur-sel" id="curSel" aria-label="Currency"></select>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end">
+      <button class="clearlistbtn" id="clearBtn" type="button">Clear list</button>
+      <button class="sharebtn" id="shareBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.5M8.1 13.1l7.8 4.5"/></svg> Share</button>
+      <button class="donebtn" id="doneBtn"><span>&#10003;</span> Done shopping</button>
+    </div>
+  </div>
+  <div class="panel" id="budget"></div>
+  <div class="regulars" id="regulars" style="display:none"></div>
+  <div id="lists"></div>
+  <div class="panel" id="history"></div>
+  <div id="prefs" style="text-align:center; padding:2px 0 10px"></div>
+  <div class="data-footer">
+    <button class="datalink" id="exportBtn" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Back up to file</button>
+    <button class="datalink" id="importBtn" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg> Restore from file</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+</main>
+
+<div class="modal-bg" id="shareModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head">Share your list<button class="modal-x" id="shareModalX" type="button" aria-label="Close">&times;</button></div>
+    <textarea id="shareText" readonly></textarea>
+    <div class="share-btns">
+      <button class="sbtn wa" id="shareWa" type="button">WhatsApp</button>
+      <a class="sbtn" id="shareMail" target="_blank" rel="noopener">Email</a>
+      <button class="sbtn" id="shareCopy" type="button">Copy</button>
+    </div>
+    <button class="share-more" id="shareMore" type="button" style="display:none">More apps (system share)&hellip;</button>
+  </div>
+</div>
+
+<div class="addbar">
+ <div class="inner">
+  <div id="singleAdd">
+    <div class="row">
+      <div class="name-wrap"><input id="nameInput" type="text" placeholder="Add an item&hellip; (anything, any order)" autocomplete="off" enterkeyhint="done"></div>
+      <button class="addstar" id="addStar" type="button" aria-label="Save as regular" title="Also save as a regular">&#9734;</button>
+      <button class="addbtn" id="addBtn" aria-label="Add item"><span class="plus">+</span> Add</button>
+    </div>
+    <div class="controls">
+      <div class="stepper">
+        <button id="minus" aria-label="Less">&minus;</button>
+        <input id="amtInput" type="number" value="1" min="0" step="1" inputmode="decimal">
+        <button id="plus" aria-label="More">+</button>
+      </div>
+      <select id="unitSel" class="unit-sel"></select>
+      <div class="price-wrap">
+        <span class="eur" id="addCurSym">&euro;</span>
+        <input id="priceInput" type="number" min="0" step="0.01" placeholder="0,00" inputmode="decimal">
+        <span class="per" id="perLabel">/ unit</span>
+      </div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <button class="bulk-link" id="bulkOpen" type="button">&#9776; Paste / type a whole list</button>
+  </div>
+  <div id="bulkAdd" style="display:none">
+    <textarea id="bulkText" placeholder="One item per line or comma-separated. Add a number for quantity:&#10;milk&#10;2 bananas&#10;tissue, chicken, 3 yoghurt"></textarea>
+    <div class="bulk-help">It sorts everything into aisles automatically. Unknown items go to &ldquo;Other.&rdquo;</div>
+    <div class="bulk-actions">
+      <button class="bulk-cancel" id="bulkCancel" type="button">Cancel</button>
+      <button class="bulk-all" id="bulkAll" type="button">Add all</button>
+    </div>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
